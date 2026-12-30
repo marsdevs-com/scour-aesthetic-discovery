@@ -4,7 +4,7 @@ import type { Item, Event } from "../api";
 import { Pass, Keep } from "../icons";
 
 // Each card owns its OWN motion value and animates itself off-screen imperatively
-// before unmounting — a single shared motion value bound into `style` conflicts
+// before unmounting. A single shared motion value bound into `style` conflicts
 // with exit animations and freezes the card mid-swipe.
 export default function SwipeDeck({
   items,

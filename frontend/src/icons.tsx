@@ -1,4 +1,4 @@
-// Thin, consistent line icons — 1.5px strokes, 24-grid. No emoji.
+// Thin, consistent line icons. 1.5px strokes, 24-grid. No emoji.
 type P = { className?: string; size?: number };
 const base = (size = 20) => ({
   width: size,
@@ -18,7 +18,7 @@ export const Pass = ({ className, size }: P) => (
 );
 
 export const Keep = ({ className, size }: P) => (
-  // bookmark — "save to collection"
+  // bookmark: "save to collection"
   <svg {...base(size)} className={className}>
     <path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z" />
   </svg>

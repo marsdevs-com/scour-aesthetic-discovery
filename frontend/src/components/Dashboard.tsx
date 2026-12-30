@@ -64,7 +64,7 @@ export default function Dashboard({ sid, onBack }: { sid: string; onBack: () => 
         </motion.div>
 
         <div className="grid md:grid-cols-5 gap-10 pt-10">
-          {/* left column — the report */}
+          {/* left column: the report */}
           <div className="md:col-span-2 space-y-8">
             <section>
               <div className="eyebrow mb-3">Taste map</div>
@@ -84,11 +84,11 @@ export default function Dashboard({ sid, onBack }: { sid: string; onBack: () => 
             </section>
           </div>
 
-          {/* right column — facets + recommendations */}
+          {/* right column: facets + recommendations */}
           <div className="md:col-span-3 space-y-10">
             <section>
               <div className="eyebrow mb-4">
-                Aesthetic facets{prof.facets.length > 1 && " — you gravitate in more than one direction"}
+                Aesthetic facets{prof.facets.length > 1 && ": you gravitate in more than one direction"}
               </div>
               <div className="space-y-3">
                 {prof.facets.map((f, i) => (

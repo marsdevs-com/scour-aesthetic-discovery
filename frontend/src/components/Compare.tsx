@@ -24,7 +24,7 @@ export default function Compare({
         <Choice item={b} onPick={() => pick(b, a)} side="right" />
       </div>
       <button onClick={() => onComplete([])} className="eyebrow text-mute hover:text-ink transition">
-        Neither — show another pair
+        Neither · show another pair
       </button>
     </div>
   );

@@ -15,7 +15,7 @@ const kFor = (m: Mode) => (m === "pair" ? 2 : m === "grid" ? 9 : 6);
 
 const STAGE: Record<string, { n: string; label: string; hint: string }> = {
   explore: { n: "01", label: "Explore", hint: "Mapping the full space of aesthetics to find your starting points." },
-  refine: { n: "02", label: "Refine", hint: "Honing in — each piece is chosen to learn the most about your taste." },
+  refine: { n: "02", label: "Refine", hint: "Honing in. Each piece is chosen to learn the most about your taste." },
   exploit: { n: "03", label: "Attune", hint: "Dialed in. Surfacing pieces that match what you gravitate toward." },
 };
 
@@ -175,8 +175,8 @@ function Start({ engine, setEngine, start, busy }: {
             <br />one piece at a time.
           </h1>
           <p className="mt-7 text-graphite text-lg leading-relaxed max-w-xl mx-auto">
-            No style quizzes, no categories to pick. Simply react to furniture —
-            swipe, compare, choose favorites — and watch an articulate taste profile
+            No style quizzes, no categories to pick. Simply react to furniture:
+            swipe, compare, choose favorites, and watch an articulate taste profile
             take shape in real time.
           </p>
 
@@ -203,7 +203,7 @@ function Start({ engine, setEngine, start, busy }: {
       </div>
       <footer className="px-7 h-14 flex items-center justify-between border-t border-line">
         <span className="eyebrow">CLIP · DINOv2 · active preference learning</span>
-        <span className="eyebrow">Scour — a search engine for design</span>
+        <span className="eyebrow">Scour · a search engine for design</span>
       </footer>
     </div>
   );
