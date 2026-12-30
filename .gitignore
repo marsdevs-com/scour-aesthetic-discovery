@@ -15,3 +15,6 @@ frontend/dist/
 # NOTE: data/ (precomputed catalog + embeddings, ~110MB) IS committed on purpose
 # so the repo is clone-and-run via `docker compose up`. Regenerate it any time with
 #   python -m backend.scripts.build_catalog --limit 4000
+
+# TS build info
+frontend/tsconfig.tsbuildinfo
