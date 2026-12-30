@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Local scratch
+*.log
+.DS_Store
+
+# NOTE: data/ (precomputed catalog + embeddings, ~110MB) IS committed on purpose
+# so the repo is clone-and-run via `docker compose up`. Regenerate it any time with
+#   python -m backend.scripts.build_catalog --limit 4000

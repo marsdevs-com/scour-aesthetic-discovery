@@ -1,0 +1,15 @@
+# Offline precompute dependencies (NOT needed to serve — see requirements.txt).
+# Used only by scripts/build_catalog.py to download data and compute embeddings.
+torch>=2.2
+torchvision>=0.17
+open_clip_torch>=2.24
+transformers>=4.40
+scikit-learn>=1.4
+umap-learn>=0.5.5
+pillow>=10.0
+datasets>=2.18
+huggingface_hub>=0.20
+pyarrow>=15.0
+pandas>=2.0
+numpy>=1.26
+tqdm>=4.66

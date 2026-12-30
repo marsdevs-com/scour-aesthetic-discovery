@@ -1,0 +1,24 @@
+# One command to run the whole prototype:  docker compose up --build
+# Then open  http://localhost:5173
+#
+# The backend port is intentionally NOT published to the host (the frontend
+# nginx proxies to it over the internal compose network), so this won't collide
+# with anything already running on your machine.
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    expose:
+      - "8000"
+    environment:
+      - DATA_DIR=/app/data
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend

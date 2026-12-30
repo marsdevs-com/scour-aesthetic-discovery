@@ -1,0 +1,18 @@
+{
+  "n": 4000,
+  "spaces": {
+    "clip": {
+      "dim": 512,
+      "pca_dim": 64
+    },
+    "dino": {
+      "dim": 384,
+      "pca_dim": 64
+    }
+  },
+  "primary": "clip",
+  "models": {
+    "clip": "ViT-B-32/laion2b_s34b_b79k",
+    "dino": "facebook/dinov2-small"
+  }
+}
