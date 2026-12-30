@@ -5,18 +5,7 @@ import {
   type Profile, type Item,
 } from "../api";
 import TasteMap from "./TasteMap";
-
-function Chips({ items }: { items: { name?: string; label?: string; count?: number }[] }) {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {items.map((c, i) => (
-        <span key={i} className="px-2 py-0.5 text-xs rounded-full bg-sand text-ink/80 capitalize">
-          {c.label ?? c.name}
-        </span>
-      ))}
-    </div>
-  );
-}
+import { ArrowLeft } from "../icons";
 
 export default function Dashboard({ sid, onBack }: { sid: string; onBack: () => void }) {
   const [prof, setProf] = useState<Profile | null>(null);
@@ -28,116 +17,146 @@ export default function Dashboard({ sid, onBack }: { sid: string; onBack: () => 
   async function load() {
     setLoading(true);
     const [p, r] = await Promise.all([getProfile(sid), getRecs(sid, 12)]);
-    setProf(p);
-    setRecs(r.items);
-    setWeights(p.facets.map((f) => 1));
-    setLoading(false);
+    setProf(p); setRecs(r.items); setWeights(p.facets.map(() => 1)); setLoading(false);
   }
   useEffect(() => { load(); }, [sid]);
 
-  async function onEngine(name: string) {
-    setEngine(name);
-    await switchEngine(sid, name);
-    await load();
-  }
+  async function onEngine(name: string) { setEngine(name); await switchEngine(sid, name); await load(); }
+  async function applyWeights(ws: number[]) { setWeights(ws); setRecs((await editProfile(sid, ws)).items); }
 
-  async function applyWeights(ws: number[]) {
-    setWeights(ws);
-    const r = await editProfile(sid, ws);
-    setRecs(r.items);
-  }
+  if (loading || !prof)
+    return <div className="min-h-screen grid place-items-center eyebrow text-mute">Reading your taste…</div>;
 
-  if (loading || !prof) return <div className="text-ink/50 py-20 text-center">Reading your taste…</div>;
+  const title = prof.summary_labels.slice(0, 3).map((l) => cap(l.label)).join(" · ");
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6">
-      <div className="flex items-center justify-between mb-6">
-        <button onClick={onBack} className="text-sm text-ink/60 hover:text-ink">← keep refining</button>
-        <div className="flex items-center gap-2 text-xs">
-          <span className="text-ink/50">recommendation engine:</span>
-          {["hybrid", "rocchio", "bayesian"].map((e) => (
-            <button key={e} onClick={() => onEngine(e)}
-              className={`px-2.5 py-1 rounded-full capitalize ${engine === e ? "bg-ink text-paper" : "bg-sand text-ink/70"}`}>
-              {e}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid md:grid-cols-5 gap-6">
-        {/* left: profile */}
-        <div className="md:col-span-2 space-y-5">
-          <div>
-            <div className="text-xs uppercase tracking-wider text-ink/40 mb-1">Your aesthetic</div>
-            <h2 className="font-serif text-2xl capitalize leading-tight">
-              {prof.summary_labels.slice(0, 3).map((l) => l.label).join(" · ")}
-            </h2>
-            <div className="mt-2"><Chips items={prof.summary_labels.slice(0, 7)} /></div>
-          </div>
-
-          <div className="rounded-xl bg-white card-shadow p-3">
-            <div className="text-xs uppercase tracking-wider text-ink/40 mb-2">Taste map</div>
-            <TasteMap map={prof.map} facets={prof.facets} />
-            <div className="flex gap-4 mt-2 text-[10px] text-ink/50">
-              <span>● <span className="text-sage">loved</span></span>
-              <span>● <span className="text-clay">passed</span></span>
-              <span>○ facet</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 text-sm">
-            <div><div className="text-xs text-ink/40 mb-1">Materials</div><Chips items={prof.materials} /></div>
-            <div><div className="text-xs text-ink/40 mb-1">Palette</div><Chips items={prof.colors} /></div>
+    <div className="min-h-screen pb-20">
+      <header className="px-7 h-16 flex items-center justify-between border-b border-line sticky top-0 bg-paper/90 backdrop-blur z-20">
+        <button onClick={onBack} className="eyebrow flex items-center gap-2 hover:text-ink transition">
+          <ArrowLeft size={15} /> Keep refining
+        </button>
+        <div className="flex items-center gap-3">
+          <span className="eyebrow hidden sm:inline">Engine</span>
+          <div className="inline-flex items-center gap-1 p-1 rounded-full border border-line bg-canvas">
+            {["hybrid", "rocchio", "bayesian"].map((e) => (
+              <button key={e} onClick={() => onEngine(e)}
+                className={`px-3 h-7 rounded-full text-xs capitalize transition ${engine === e ? "bg-ink text-paper" : "text-graphite hover:text-ink"}`}>
+                {e}
+              </button>
+            ))}
           </div>
         </div>
+      </header>
 
-        {/* right: facets + recs */}
-        <div className="md:col-span-3 space-y-5">
-          <div>
-            <div className="text-xs uppercase tracking-wider text-ink/40 mb-2">
-              Aesthetic facets {prof.facets.length > 1 && "— you gravitate to more than one direction"}
-            </div>
-            <div className="space-y-3">
-              {prof.facets.map((f, i) => (
-                <div key={f.id} className="rounded-xl bg-white card-shadow p-3 flex gap-3 items-center">
-                  <div className="flex gap-1">
-                    {f.exemplars.slice(0, 3).map((e) => (
-                      <img key={e.id} src={e.image} className="h-14 w-14 rounded-lg object-cover" />
-                    ))}
-                  </div>
-                  <div className="flex-1">
-                    <div className="font-serif capitalize">{f.labels.slice(0, 2).map((l) => l.label).join(", ")}</div>
-                    <div className="text-xs text-ink/50 capitalize">
-                      {f.types[0]?.name} · {f.materials[0]?.name} · {f.colors[0]?.name}
+      <div className="max-w-6xl mx-auto px-7">
+        {/* hero */}
+        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
+          className="pt-12 pb-10 border-b border-line">
+          <div className="eyebrow mb-4">Your aesthetic</div>
+          <h1 className="font-display font-light text-ink leading-[1.08] text-[clamp(2.2rem,5vw,3.6rem)] max-w-3xl">
+            {title}
+          </h1>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {prof.summary_labels.slice(0, 7).map((l, i) => (
+              <span key={i} className="px-3 py-1 text-sm rounded-full border border-line text-graphite capitalize">{l.label}</span>
+            ))}
+          </div>
+        </motion.div>
+
+        <div className="grid md:grid-cols-5 gap-10 pt-10">
+          {/* left column — the report */}
+          <div className="md:col-span-2 space-y-8">
+            <section>
+              <div className="eyebrow mb-3">Taste map</div>
+              <div className="frame rounded-xl2 p-3">
+                <TasteMap map={prof.map} facets={prof.facets} />
+              </div>
+              <div className="flex gap-5 mt-3 eyebrow text-mute">
+                <span className="flex items-center gap-1.5"><Dot c="#1B1A17" /> kept</span>
+                <span className="flex items-center gap-1.5"><Ring c="#B4542E" /> passed</span>
+                <span className="flex items-center gap-1.5"><Ring c="#1B1A17" dashed /> facet</span>
+              </div>
+            </section>
+
+            <section className="grid grid-cols-2 gap-6">
+              <Breakdown title="Materials" items={prof.materials} />
+              <Breakdown title="Palette" items={prof.colors} />
+            </section>
+          </div>
+
+          {/* right column — facets + recommendations */}
+          <div className="md:col-span-3 space-y-10">
+            <section>
+              <div className="eyebrow mb-4">
+                Aesthetic facets{prof.facets.length > 1 && " — you gravitate in more than one direction"}
+              </div>
+              <div className="space-y-3">
+                {prof.facets.map((f, i) => (
+                  <motion.div key={f.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.06 }}
+                    className="frame rounded-xl2 p-4 flex gap-4 items-center">
+                    <div className="flex gap-1.5">
+                      {f.exemplars.slice(0, 3).map((e) => (
+                        <img key={e.id} src={e.image} className="h-16 w-16 rounded-lg object-cover border border-line" />
+                      ))}
                     </div>
-                    <input type="range" min={0} max={2} step={0.1} value={weights[i] ?? 1}
-                      onChange={(e) => {
-                        const ws = [...weights]; ws[i] = parseFloat(e.target.value); applyWeights(ws);
-                      }}
-                      className="w-full mt-1 accent-clay" />
-                  </div>
-                  <div className="text-xs text-ink/40 w-10 text-right">{Math.round(f.weight * 100)}%</div>
-                </div>
-              ))}
-            </div>
-          </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-display text-lg capitalize text-ink leading-tight">
+                        {f.labels.slice(0, 2).map((l) => l.label).join(", ")}
+                      </div>
+                      <div className="eyebrow text-mute mt-1 capitalize">
+                        {f.types[0]?.name} · {f.materials[0]?.name} · {f.colors[0]?.name}
+                      </div>
+                      <input type="range" min={0} max={2} step={0.1} value={weights[i] ?? 1}
+                        onChange={(e) => { const ws = [...weights]; ws[i] = parseFloat(e.target.value); applyWeights(ws); }}
+                        className="w-full mt-3 accent-ink h-1" />
+                    </div>
+                    <div className="eyebrow text-mute tabular-nums w-9 text-right">{Math.round(f.weight * 100)}%</div>
+                  </motion.div>
+                ))}
+              </div>
+            </section>
 
-          <div>
-            <div className="text-xs uppercase tracking-wider text-ink/40 mb-2">Recommended for you</div>
-            <div className="grid grid-cols-4 gap-2">
-              {recs.map((it) => (
-                <motion.div key={it.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                  className="relative aspect-square rounded-lg overflow-hidden bg-white card-shadow">
-                  <img src={it.image} className="h-full w-full object-cover" />
-                  <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/60 to-transparent p-1.5 text-white text-[10px] capitalize">
-                    {it.style || it.type}
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+            <section>
+              <div className="flex items-baseline justify-between mb-4">
+                <div className="eyebrow">Recommended for you</div>
+                <div className="eyebrow text-mute">drag a facet to re-weight</div>
+              </div>
+              <div className="grid grid-cols-4 gap-3">
+                {recs.map((it) => (
+                  <motion.figure key={it.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                    className="group relative aspect-[4/5] rounded-xl2 overflow-hidden frame shadow-soft">
+                    <img src={it.image} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+                    <figcaption className="absolute bottom-0 inset-x-0 p-2.5 bg-gradient-to-t from-ink/60 to-transparent
+                      opacity-0 group-hover:opacity-100 transition">
+                      <div className="eyebrow text-paper/85 capitalize">{it.style || it.type}</div>
+                    </figcaption>
+                  </motion.figure>
+                ))}
+              </div>
+            </section>
           </div>
         </div>
       </div>
     </div>
   );
 }
+
+function Breakdown({ title, items }: { title: string; items: { name: string; count: number }[] }) {
+  return (
+    <div>
+      <div className="eyebrow mb-3">{title}</div>
+      <div className="flex flex-wrap gap-2">
+        {items.map((c, i) => (
+          <span key={i} className="px-2.5 py-1 text-sm rounded-full bg-sand text-graphite capitalize">{c.name}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const Dot = ({ c }: { c: string }) => <span className="inline-block h-2 w-2 rounded-full" style={{ background: c }} />;
+const Ring = ({ c, dashed }: { c: string; dashed?: boolean }) => (
+  <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ border: `1.2px ${dashed ? "dashed" : "solid"} ${c}` }} />
+);
