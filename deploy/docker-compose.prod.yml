@@ -1,0 +1,28 @@
+# Production overlay: Caddy terminates TLS (automatic Let's Encrypt) and reverse
+# proxies to the frontend. The frontend stays on the internal network only.
+#
+# Enable by chaining compose files and setting these in a server-side .env:
+#   COMPOSE_FILE=docker-compose.yml:deploy/docker-compose.prod.yml
+#   SITE_ADDRESS=scour.example.com
+#   ACME_EMAIL=you@example.com
+#   FRONTEND_PORT=8080            # keep the frontend off host port 80 for Caddy
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - SITE_ADDRESS=${SITE_ADDRESS}
+      - ACME_EMAIL=${ACME_EMAIL:-}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+
+volumes:
+  caddy_data:
+  caddy_config:
