@@ -10,8 +10,7 @@ taste profile in real time and turns it into recommendations.
 - **Vision:** CLIP + DINOv2 embeddings, precomputed offline.
 - **Engines:** three interchangeable approaches — **Rocchio** relevance feedback, **Bayesian** preference learning (Laplace logistic + UCB/Thompson active selection), and a **Hybrid** that stages them. Switchable live in the UI.
 
-> Full reasoning — what was evaluated, chosen, and rejected, with benchmarks — is in
-> **[docs/DECISIONS.md](docs/DECISIONS.md)**. Measured results are in **[backend/eval/report.md](backend/eval/report.md)**.
+> Measured results (convergence, precision@k, diversity, latency) are in **[backend/eval/report.md](backend/eval/report.md)**.
 
 ---
 
@@ -81,8 +80,6 @@ Results are **DPP-diversified** so output never gets repetitive.
 so conflicting tastes don't average into mush); recommendations allocate slots across
 facets so every taste is represented, then rank by the engine's utility.
 
-See **[docs/DECISIONS.md](docs/DECISIONS.md)** for the algorithms evaluated and why.
-
 ---
 
 ## Repo layout
@@ -96,7 +93,6 @@ backend/
   tests/        pytest: learning, latency, multi-facet, session
 frontend/src/   SwipeDeck · Compare · Grid · Dashboard · TasteMap · App · api
 data/           precomputed catalog + embeddings (bundled)
-docs/           DECISIONS.md · VIDEO_SCRIPT.md
 ```
 
 ## Tests & experiments
@@ -111,5 +107,5 @@ DATA_DIR=$PWD/data python -m backend.eval.run_experiments   # writes backend/eva
 - Dataset is a labeled Hugging Face furniture set (`filnow/furniture-synthetic-dataset-30k`);
   the pipeline is dataset-agnostic — swap `load_rows` in `build_catalog.py` to point at
   Scour's real catalog. Labels are used **only** for offline evaluation ground truth.
-- At this catalog size an in-memory numpy store is faster than a vector DB; `DECISIONS.md`
-  covers the pgvector/Qdrant path for production scale.
+- At this catalog size an in-memory numpy store is faster than a vector DB; the
+  pgvector/Qdrant path is the production swap at full catalog scale.
