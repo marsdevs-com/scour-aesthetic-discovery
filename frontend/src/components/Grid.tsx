@@ -56,9 +56,9 @@ export default function Grid({
       </div>
 
       <button onClick={submit}
-        className="btn-ink rounded-full pl-6 pr-5 h-11 text-sm flex items-center gap-2">
+        className="btn-ink px-7 h-11 flex items-center gap-3">
         Continue {sel.size > 0 && <span className="tabular-nums opacity-70">· {sel.size}</span>}
-        <ArrowRight size={16} />
+        <ArrowRight size={15} />
       </button>
     </div>
   );

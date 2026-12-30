@@ -37,10 +37,10 @@ export default function Dashboard({ sid, onBack }: { sid: string; onBack: () => 
         </button>
         <div className="flex items-center gap-3">
           <span className="eyebrow hidden sm:inline">Engine</span>
-          <div className="inline-flex items-center gap-1 p-1 rounded-full border border-line bg-canvas">
-            {["hybrid", "rocchio", "bayesian"].map((e) => (
+          <div className="inline-flex items-stretch border border-line bg-canvas">
+            {["hybrid", "rocchio", "bayesian"].map((e, i) => (
               <button key={e} onClick={() => onEngine(e)}
-                className={`px-3 h-7 rounded-full text-xs capitalize transition ${engine === e ? "bg-ink text-paper" : "text-graphite hover:text-ink"}`}>
+                className={`px-3.5 h-8 text-[11px] tracking-eyebrow uppercase font-medium transition ${i > 0 ? "border-l border-line" : ""} ${engine === e ? "bg-ink text-paper" : "text-graphite hover:text-ink"}`}>
                 {e}
               </button>
             ))}
@@ -58,7 +58,7 @@ export default function Dashboard({ sid, onBack }: { sid: string; onBack: () => 
           </h1>
           <div className="mt-6 flex flex-wrap gap-2">
             {prof.summary_labels.slice(0, 7).map((l, i) => (
-              <span key={i} className="px-3 py-1 text-sm rounded-full border border-line text-graphite capitalize">{l.label}</span>
+              <span key={i} className="px-3 py-1.5 text-[11px] tracking-eyebrow uppercase border border-line text-graphite">{l.label}</span>
             ))}
           </div>
         </motion.div>
@@ -148,7 +148,7 @@ function Breakdown({ title, items }: { title: string; items: { name: string; cou
       <div className="eyebrow mb-3">{title}</div>
       <div className="flex flex-wrap gap-2">
         {items.map((c, i) => (
-          <span key={i} className="px-2.5 py-1 text-sm rounded-full bg-sand text-graphite capitalize">{c.name}</span>
+          <span key={i} className="px-2.5 py-1 text-sm bg-sand text-graphite capitalize">{c.name}</span>
         ))}
       </div>
     </div>

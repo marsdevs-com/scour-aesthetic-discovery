@@ -38,7 +38,7 @@ export default function TasteMap({ map, facets }: { map: TM; facets: Facet[] }) 
             <circle cx={sx(f.umap[0])} cy={sy(f.umap[1])} r={r} fill="#1B1A17" opacity={0.03} />
             <circle cx={sx(f.umap[0])} cy={sy(f.umap[1])} r={r} fill="none" stroke="#1B1A17" strokeWidth={1} strokeDasharray="2 3" opacity={0.5} />
             <text x={sx(f.umap[0])} y={sy(f.umap[1]) - r - 7} textAnchor="middle"
-              fontFamily="Fraunces, serif" fontSize="12" fontStyle="italic" fill="#1B1A17">
+              fontFamily="'Playfair Display', serif" fontSize="13" fontStyle="italic" fill="#1A1714">
               {f.labels[0]?.label}
             </text>
           </g>
